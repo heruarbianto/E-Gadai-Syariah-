@@ -83,7 +83,7 @@ export default function Header() {
               </Link>
             ))}
             <Link 
-              href="/pengajuan"
+              href="/auth/login"
               onClick={() => setIsMenuOpen(false)}
               tabIndex={isMenuOpen ? 0 : -1}
               className="mt-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#075985] px-5 py-3 text-sm font-bold text-white transition-colors duration-200 hover:bg-[#0EA5A4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0EA5A4]"

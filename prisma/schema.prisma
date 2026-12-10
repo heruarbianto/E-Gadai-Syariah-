@@ -532,6 +532,7 @@ model UserSession {
   ipAddress             String?
   userAgent             String?
   expiresAt             DateTime
+  revokedAt             DateTime?
   createdAt             DateTime @default(now())
 
   @@index([userId])
@@ -622,9 +623,10 @@ model PawnApplication {
   submittedAt           DateTime?
   approvedAt            DateTime?
   rejectedAt            DateTime?
+  completedAt           DateTime?
   arrivalDeadline       DateTime?
-  rejectionReason       String?
-  notes                 String?
+  rejectionReason       String?  @db.Text
+  notes                 String?  @db.Text
 
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
@@ -632,6 +634,7 @@ model PawnApplication {
   item                  PawnItem?
   valuations            Valuation[]
   approvals             ApplicationApproval[]
+  feeSnapshots          FeeSnapshot[]
   agreement             Agreement?
   disbursement          Disbursement?
   payments              Payment[]
@@ -662,7 +665,7 @@ model PawnItem {
   year                  Int?
 
   condition             ItemCondition?
-  conditionDescription  String?
+  conditionDescription  String?  @db.Text
 
   estimatedMarketValue  Decimal? @db.Decimal(18, 2)
   approvedValue         Decimal? @db.Decimal(18, 2)
@@ -727,8 +730,8 @@ model Valuation {
   maximumQardh          Decimal @db.Decimal(18, 2)
   approvedQardh         Decimal? @db.Decimal(18, 2)
 
-  conditionNotes        String?
-  valuationNotes        String?
+  conditionNotes        String?  @db.Text
+  valuationNotes        String?  @db.Text
 
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
@@ -752,7 +755,7 @@ model ApplicationApproval {
   approvedQardh         Decimal? @db.Decimal(18, 2)
   estimatedUjrah        Decimal? @db.Decimal(18, 2)
   administrativeFee     Decimal? @db.Decimal(18, 2)
-  notes                 String?
+  notes                 String?  @db.Text
 
   createdAt             DateTime @default(now())
 
@@ -798,6 +801,9 @@ model FeeRule {
 
 model FeeSnapshot {
   id                    String   @id @default(uuid()) 
+  applicationId         String?
+  application           PawnApplication? @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
   feeRuleId             String?  
   feeRule               FeeRule? @relation(fields: [feeRuleId], references: [id])
 
@@ -806,13 +812,15 @@ model FeeSnapshot {
   calculationType       FeeCalculationType
 
   baseAmount            Decimal? @db.Decimal(18, 2)
+  rate                  Decimal? @db.Decimal(10, 6)
   calculatedAmount      Decimal @db.Decimal(18, 2)
-  calculationNotes     String?
+  calculationNotes      String?  @db.Text
 
   createdAt             DateTime @default(now())
 
   agreementFees         AgreementFee[]
 
+  @@index([applicationId])
   @@index([feeRuleId])
 }
 
@@ -868,7 +876,7 @@ model AgreementTemplateVersion {
   template              AgreementTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
 
   version               String
-  content               String
+  content               String   @db.LongText
 
   isActive              Boolean @default(true)
 
@@ -934,7 +942,7 @@ model AgreementSignature {
   signerUserId          String?  
 
   signatureType         SignatureType
-  signatureImageUrl     String?
+  signatureImageUrl     String?  @db.LongText
 
   signedAt              DateTime?
   ipAddress             String?
@@ -966,7 +974,7 @@ model ItemInspection {
   performedBy            User     @relation("InspectionPerformer", fields: [performedById], references: [id])
 
   condition             ItemCondition?
-  description           String?
+  description           String?  @db.Text
   estimatedValue        Decimal? @db.Decimal(18, 2)
 
   inspectedAt           DateTime @default(now())
@@ -1009,7 +1017,7 @@ model ItemHandover {
   operatorConfirmed     Boolean @default(false)
 
   receivedAt            DateTime @default(now())
-  notes                 String?
+  notes                 String?  @db.Text
 
   inspectionId          String?  
 
@@ -1029,7 +1037,7 @@ model ItemRelease {
   operatorConfirmed     Boolean @default(false)
 
   releasedAt            DateTime @default(now())
-  notes                 String?
+  notes                 String?  @db.Text
 
   inspectionId          String?  
 
@@ -1060,7 +1068,7 @@ model Disbursement {
   status                DisbursementStatus @default(PENDING)
 
   paidAt                DateTime?
-  notes                 String?
+  notes                 String?  @db.Text
 
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
@@ -1096,12 +1104,12 @@ model Payment {
 
   status                PaymentStatus @default(PENDING)
 
-  referenceNumber       String?
+  referenceNumber       String?  @unique
   proofUrl              String?
 
   verifiedById          String? 
   verifiedAt            DateTime?
-  rejectionReason       String?
+  rejectionReason       String?  @db.Text
   paidAt                DateTime?
 
   createdAt             DateTime @default(now())
@@ -1309,7 +1317,7 @@ model Auction {
   branch                Branch   @relation(fields: [branchId], references: [id])
 
   title                 String
-  description           String?
+  description           String?  @db.Text
   status                AuctionStatus @default(DRAFT)
 
   startAt               DateTime
@@ -1415,7 +1423,7 @@ model AuctionPayment {
 
   amount                Decimal @db.Decimal(18, 2)
   method                PaymentMethod
-  referenceNumber       String?
+  referenceNumber       String?  @unique
 
   status                AuctionPaymentStatus @default(PENDING)
 
@@ -1441,7 +1449,7 @@ model Notification {
   channel               NotificationChannel
 
   title                 String
-  message               String
+  message               String   @db.Text
   status                NotificationStatus @default(PENDING)
 
   relatedEntityType     String?
@@ -1528,7 +1536,7 @@ model AccountingEntry {
   referenceType         AccountingReferenceType?
   referenceId           String?
 
-  description           String?
+  description           String?  @db.Text
 
   paymentId             String? 
   payment               Payment? @relation(fields: [paymentId], references: [id])
@@ -1632,6 +1640,28 @@ model RateLimit {
 
   @@index([expiresAt])
   @@map("rate_limits")
+}
+
+model IdempotencyKey {
+  id             String   @id @default(uuid())
+  key            String   @unique
+  status         String   @default("PENDING")
+  responseBody   String   @db.LongText
+  responseStatus Int
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+
+  @@index([expiresAt])
+}
+
+model ConcurrencyLock {
+  id          String   @id @default(uuid())
+  resourceKey String   @unique
+  lockedAt    DateTime
+  lockedBy    String
+  expiresAt   DateTime
+
+  @@index([expiresAt])
 }
 
 

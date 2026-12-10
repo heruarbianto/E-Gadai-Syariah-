@@ -126,7 +126,9 @@ export default function EGadaiAuthPage() {
           }
         : {
             email: formData.email.trim().toLowerCase(),
-            phone: `${formData.phone}`,
+            phone: formData.phone.startsWith("+")
+              ? formData.phone
+              : `+62${formData.phone.replace(/^0+/, "")}`,
             password: formData.password,
           };
 

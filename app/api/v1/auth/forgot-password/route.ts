@@ -9,6 +9,7 @@ import {
 
 import {
   forgotPasswordEmailRateLimit,
+  forgotPasswordIpRateLimit,
 } from "@/app/lib/rate-limit";
 
 import { rateLimitResponse } from "@/app/lib/rate-limit-res";
@@ -136,7 +137,7 @@ export async function POST(request: NextRequest) {
     const ip = getClientIp(request);
 
     const ipLimit =
-      await forgotPasswordEmailRateLimit.limit(ip);
+      await forgotPasswordIpRateLimit.limit(ip);
 
     if (!ipLimit.success) {
       const retryAfter = ipLimit.reset

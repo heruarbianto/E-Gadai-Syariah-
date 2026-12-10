@@ -184,7 +184,7 @@ export default function AuctionProcess() {
           </div>
 
           <a
-            href="/lelang"
+            href="/dashboard/auction"
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#075985] px-5 py-3 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#075985]/90 hover:shadow-lg hover:shadow-[#075985]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5A4] focus-visible:ring-offset-2"
           >
             Lihat Daftar Lelang

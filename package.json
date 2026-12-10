@@ -6,7 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:migrate": "prisma migrate dev --config=prisma7.config.ts",
+    "db:generate": "prisma generate --config=prisma7.config.ts",
+    "db:seed": "node --experimental-strip-types prisma/seed.ts",
+    "test": "node --import ./tests/register-loader.mjs tests/run-all.ts"
   },
   "dependencies": {
     "@getbrevo/brevo": "^6.0.3",
@@ -15,12 +19,15 @@
     "@upstash/ratelimit": "^2.2.0",
     "@upstash/redis": "^1.39.0",
     "argon2": "^0.45.1",
+    "date-fns": "^4.4.0",
     "dotenv": "^18.0.5",
     "framer-motion": "^14.0.0",
     "lucide-react": "^1.51.0",
     "next": "16.3.6",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "sharp": "^0.35.5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

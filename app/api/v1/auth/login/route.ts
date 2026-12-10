@@ -1,20 +1,12 @@
-import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
 import { verifyPassword } from "@/app/lib/security";
-
-const SESSION_DURATION_DAYS = 30;
-
-function generateSessionToken(): string {
-  return crypto.randomBytes(32).toString("base64url");
-}
-
-function hashSessionToken(token: string): string {
-  return crypto
-    .createHash("sha256")
-    .update(token, "utf8")
-    .digest("hex");
-}
+import {
+  generateSessionToken,
+  hashSessionToken,
+  SESSION_DURATION_DAYS,
+  getSessionCookieOptions,
+} from "@/app/lib/session";
 
 function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
@@ -198,6 +190,7 @@ export async function POST(request: NextRequest) {
         passwordHash: true,
         emailVerifiedAt: true,
         status: true,
+        deletedAt: true,
       },
     });
 
@@ -246,6 +239,22 @@ export async function POST(request: NextRequest) {
      *
      * Kalau email belum diverifikasi, jangan buat session.
      */
+
+    if (
+      user.deletedAt !== null ||
+      user.status === "DELETED" ||
+      user.status === "SUSPENDED" ||
+      user.status === "BLOCKED"
+    ) {
+      return NextResponse.json(
+        {
+          message:
+            "Akun Anda dinonaktifkan atau diblokir. Hubungi administrator.",
+          code: "ACCOUNT_BLOCKED",
+        },
+        { status: 403 },
+      );
+    }
 
     if (!user.emailVerifiedAt) {
       return NextResponse.json(
@@ -320,14 +329,32 @@ export async function POST(request: NextRequest) {
      * ==========================================================
      */
 
-    await prisma.userSession.create({
-      data: {
-        userId: user.id,
-        tokenHash: sessionTokenHash,
-        expiresAt: sessionExpiresAt,
-        ipAddress,
-        userAgent,
-      },
+    await prisma.$transaction(async (tx) => {
+      await tx.userSession.create({
+        data: {
+          userId: user.id,
+          tokenHash: sessionTokenHash,
+          expiresAt: sessionExpiresAt,
+          ipAddress,
+          userAgent,
+        },
+      });
+
+      await tx.user.update({
+        where: { id: user.id },
+        data: { lastLoginAt: new Date() },
+      });
+
+      await tx.auditLog.create({
+        data: {
+          actorId: user.id,
+          action: "LOGIN",
+          entityType: "UserSession",
+          entityId: user.id,
+          ipAddress,
+          userAgent,
+        },
+      });
     });
 
     /*
@@ -367,15 +394,9 @@ export async function POST(request: NextRequest) {
      * cookie berlaku untuk seluruh aplikasi.
      */
 
-    response.cookies.set({
-      name: "session",
-      value: sessionToken,
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      expires: sessionExpiresAt,
-    });
+    response.cookies.set(
+      getSessionCookieOptions(sessionExpiresAt, sessionToken)
+    );
 
     return response;
   } catch (error) {

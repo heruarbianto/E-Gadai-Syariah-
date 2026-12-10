@@ -81,7 +81,19 @@ export async function POST(request: NextRequest) {
      * digunakan dalam sistem yang membutuhkan
      * proteksi user enumeration.
      */
-    if (existingUser && !existingUser.deletedAt) {
+    const appUrl = process.env.APP_URL;
+
+    if (!appUrl) {
+      console.error("APP_URL belum dikonfigurasi.");
+      return NextResponse.json(
+        {
+          message: "Konfigurasi aplikasi belum lengkap.",
+        },
+        { status: 500 },
+      );
+    }
+
+    if (existingUser) {
       return NextResponse.json(
         {
           message: "Email atau nomor telepon sudah terdaftar.",
@@ -133,6 +145,11 @@ export async function POST(request: NextRequest) {
 
           emailVerifiedAt: null,
           phoneVerifiedAt: null,
+          roles: {
+            create: {
+              role: "CUSTOMER",
+            },
+          },
         },
         select: {
           id: true,
@@ -145,31 +162,31 @@ export async function POST(request: NextRequest) {
 
       await tx.emailVerificationToken.create({
         data: {
-          userId: user.id,
+          userId: createdUser.id,
           tokenHash,
           type: "EMAIL_VERIFICATION",
           expiresAt,
         },
       });
 
+      await tx.auditLog.create({
+        data: {
+          actorId: createdUser.id,
+          action: "CREATE",
+          entityType: "User",
+          entityId: createdUser.id,
+          afterData: {
+            email: createdUser.email,
+            phone: createdUser.phone,
+            status: createdUser.status,
+            role: "CUSTOMER",
+          },
+          ipAddress: ip,
+        },
+      });
+
       return createdUser;
     });
-
-    /*
-     * URL verifikasi jangan dibangun dari Host header
-     * karena Host header dapat dimanipulasi.
-     */
-    const appUrl = process.env.APP_URL;
-
-    if (!appUrl) {
-      console.error("APP_URL belum dikonfigurasi.");
-      return NextResponse.json(
-        {
-          message: "Registrasi gagal diproses.",
-        },
-        { status: 500 },
-      );
-    }
 
     const verificationUrl =
       `${appUrl}/auth/email-verification` +

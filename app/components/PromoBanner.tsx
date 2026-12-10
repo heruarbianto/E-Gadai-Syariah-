@@ -27,7 +27,7 @@ const slides = [
     description:
       "Manfaatkan barang berharga sebagai jaminan untuk mendapatkan pembiayaan dengan proses yang transparan dan sesuai prinsip syariah.",
     primaryLabel: "Mulai Simulasi",
-    primaryHref: "/simulasi",
+    primaryHref: "/#simulasi",
     secondaryLabel: "Pelajari Proses",
     secondaryHref: "#alur",
     visual: "financing",
@@ -42,7 +42,7 @@ const slides = [
     description:
       "Jelajahi daftar barang lelang, pelajari informasinya, dan ajukan penawaran sesuai ketentuan yang berlaku.",
     primaryLabel: "Jelajahi Lelang",
-    primaryHref: "/lelang",
+    primaryHref: "/dashboard/auction",
     secondaryLabel: "Lihat Alur Lelang",
     secondaryHref: "#lelang",
     visual: "auction",
@@ -59,7 +59,7 @@ const slides = [
     primaryLabel: "Lihat Cara Kerja",
     primaryHref: "#alur",
     secondaryLabel: "Mulai Pengajuan",
-    secondaryHref: "/pengajuan",
+    secondaryHref: "/auth/login",
     visual: "security",
     visualLabel: "Proses Terstruktur",
     visualDescription: "Kenali setiap tahap pengajuan",

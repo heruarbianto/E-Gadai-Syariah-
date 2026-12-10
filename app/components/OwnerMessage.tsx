@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import {
   Quote,
   ArrowUpRight,
@@ -104,7 +105,7 @@ export default function OwnerMessage() {
               {/* Quote */}
               <blockquote className="relative mt-7 border-l-[3px] border-[#0EA5A4] pl-5 sm:pl-6">
                 <p className="text-base leading-8 text-slate-600 sm:text-lg sm:leading-9">
-                  "Gadai ini{" "}
+                  &ldquo;Gadai ini{" "}
                   <strong className="font-bold text-[#075985]">
                     bukan
                   </strong>{" "}
@@ -114,7 +115,7 @@ export default function OwnerMessage() {
                   <strong className="font-bold text-[#075985]">
                     kebutuhan mendesak
                   </strong>
-                  , sementara hari gajian masih menghitung hari."
+                  , sementara hari gajian masih menghitung hari.&rdquo;
                 </p>
               </blockquote>
 
@@ -142,8 +143,8 @@ export default function OwnerMessage() {
                   </div>
                 </div>
 
-                <a
-                  href="/tentang-kami"
+                <Link
+                  href="/#proses-gadai"
                   className="group/link inline-flex items-center justify-center gap-2 self-start rounded-full border border-[#0EA5A4]/25 px-5 py-3 text-sm font-semibold text-[#075985] transition-all duration-300 hover:border-[#0EA5A4] hover:bg-[#0EA5A4]/5 sm:self-auto"
                 >
                   Tentang Kami
@@ -152,7 +153,7 @@ export default function OwnerMessage() {
                     size={17}
                     className="text-[#0EA5A4] transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
                   />
-                </a>
+                </Link>
               </div>
 
               {/* Trust statement */}

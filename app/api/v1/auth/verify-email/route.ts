@@ -177,8 +177,9 @@ export async function GET(request: NextRequest) {
       /*
        * Tandai email sebagai terverifikasi.
        *
-       * Status User tidak diubah menjadi ACTIVE.
-       * Aktivasi akun tetap mengikuti proses KYC aplikasi.
+       * Status User TIDAK diubah menjadi ACTIVE.
+       * Aktivasi akun mengikuti proses KYC (point 05 di AlurProject.docx).
+       * Admin verifikasi KYC → IdentityDocument.verificationStatus = VERIFIED → User.status = ACTIVE.
        */
       await tx.user.update({
         where: {

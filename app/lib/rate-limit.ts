@@ -166,6 +166,18 @@ export const forgotPasswordEmailRateLimit = new DatabaseRateLimit({
   prefix: "ratelimit:auth:forgot-password:email",
 });
 
+export const forgotPasswordIpRateLimit = new DatabaseRateLimit({
+  limit: 10,
+  windowMs: 15 * 60 * 1000,
+  prefix: "ratelimit:auth:forgot-password:ip",
+});
+
+export const loginIpRateLimit = new DatabaseRateLimit({
+  limit: 20,
+  windowMs: 5 * 60 * 1000,
+  prefix: "ratelimit:auth:login:ip",
+});
+
 /**
  * RESET PASSWORD - IP
  * Maksimal 10 request untuk IP tertentu dalam 3 menit.
